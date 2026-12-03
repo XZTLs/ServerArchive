@@ -1,15 +1,16 @@
 package com.xztl.serverarchive;
 
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 
 public class DocumentReader {
 
     private String dc;
-    private String FOLDER = "docs";
+    private File FOLDER = new File("src/docs");
 
     public void insert(String path) throws CommandException {
 
@@ -30,11 +31,17 @@ public class DocumentReader {
 
         File file = new File(FOLDER, dc);
 
-        Path percorso = Path.of(dc);
-        String contenuto = null;
+        if (!file.isFile()) throw new CommandException("NOTFOUND");
 
-        try {
-            contenuto = Files.readString(percorso);
+        String contenuto = "";
+        try (BufferedReader lettoreFile = new BufferedReader(
+                new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
+
+            String riga;
+            while ((riga = lettoreFile.readLine()) != null) {
+                contenuto += riga + "\n";
+            }
+
         } catch (IOException e) {
             throw new CommandException("READ");
         }

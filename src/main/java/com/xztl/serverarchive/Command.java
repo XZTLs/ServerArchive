@@ -12,12 +12,15 @@ public class Command {
     }
 
     public void insert(String cmd) throws CommandException {
+        if (cmd.isBlank()) throw new CommandException("SYNTAX");
+
         cmd = cmd.trim();
 
-        String[] c = cmd.split(" ");
+        String[] c = cmd.split("\\s+");
         if (!valid.containsKey(c[0])) throw new CommandException("UNKNOWNCMD");
         if (c.length != valid.get(c[0])) throw new CommandException("SYNTAX");
-
+        if (c[1].matches(".*[<>:\"/\\\\|?*].*")) throw new CommandException("SYNTAX");
+        
         this.command = c;
         System.out.println(c[0] + "," + c[1]);
     }
