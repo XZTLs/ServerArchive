@@ -19,7 +19,7 @@ public class Command {
         String[] c = cmd.split("\\s+");
         if (!validCmd.containsKey(c[0])) throw new CommandException("UNKNOWNCMD");
         if (c.length != validCmd.get(c[0])) throw new CommandException("SYNTAX");
-        if (c[1].matches(".*[<>:\"/\\\\|?*].*")) throw new CommandException("SYNTAX");
+        if (c[1].matches(".*[<>:\"/\\\\|?*\\.].*")) throw new CommandException("SYNTAX");
         
         this.command = c;
         System.out.println(c[0] + "," + c[1]);

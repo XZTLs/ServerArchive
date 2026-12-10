@@ -1,60 +1,43 @@
 package com.xztl.serverarchive;
 
-import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 
 public class DocumentReader {
 
-    private String dc;
+    private Document document = new Document();
     private File FOLDER = new File("src/docs");
-    private String[] validExtensions = { "txt", "md", "csv" };
 
     public void insert(String path) throws CommandException {
-
         if (path == null || path.isBlank()) throw new CommandException("SYNTAX");
-        // else {
-        //     if (path.matches("[/\\\\]|\\.\\.|$(?<!\\.txt)")) {
-        //         throw new CommandException("SYNTAX");
-        //     }
-        // }
 
-        dc = path;
+        String p = FOLDER + "/" + path;
+        document.setPath(p);
     }
 
-    public String read() throws CommandException {
-
-        File file = null;
-        String ext = null;
-        for (String extension : validExtensions) {
-            file = new File(FOLDER, dc + "." + extension);
-            ext = extension;
-            if (file.isFile()) break;
-        }
-
-        if (!file.isFile()) throw new CommandException("NOTFOUND");
-
-        String contenuto = "";
-
-        contenuto += "TYPE " + ext;
-
-        contenuto += "\n\n";
-        try (BufferedReader lettoreFile = new BufferedReader(
-                new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
-
-            String riga;
-            while ((riga = lettoreFile.readLine()) != null) {
-                contenuto += riga + "\n";
-            }
-
+    public void read() throws CommandException {
+        try {
+            byte[] data = Files.readAllBytes(document.getPath());
+            document.setBytes(data);
         } catch (IOException e) {
             throw new CommandException("READ");
         }
-
+    }
+    
+    public String content() {
+        String contenuto = new String(document.getBytes(), StandardCharsets.UTF_8);
         return contenuto;
+    }
+
+    public String headers() throws CommandException {
+        String h = "";
+
+        h += "Content-Type: " + document.getMIME();
+        h += "\nContent-Length: " + document.getBytes().length;
+
+        return h;
     }
 
 }
