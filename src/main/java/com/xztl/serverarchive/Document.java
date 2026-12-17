@@ -14,10 +14,20 @@ public class Document {
         "csv", "text/csv; charset=utf-8"
     );
 
-    public void setPath(String path) throws CommandException {
+    private final Map<String, String> MIME2EXT = Map.of(
+        "plain", "txt",
+        "markdown",  "md",
+        "csv", "csv"
+    );
+
+    public void setPath(String path, String accept) throws CommandException {
         Path p = null;
-        for (String e : EXTENSIONS.keySet()) {
-            p = Path.of(path + "." + e);
+    
+        String[] arr = accept.equals("*/*") ? EXTENSIONS.keySet().toArray(new String[0]) : accept.split(",\\s+");
+        for (String e : arr) {
+            String rep = e.replaceAll(".*/", "");
+            String mime = MIME2EXT.get(rep);
+            p = Path.of(path + "." + mime);
             this.extension = e;
             if (Files.exists(p)) break;
         }

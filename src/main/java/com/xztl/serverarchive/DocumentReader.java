@@ -10,11 +10,13 @@ public class DocumentReader {
     private Document document = new Document();
     private File FOLDER = new File("src/docs");
 
-    public void insert(String path) throws CommandException {
+    public void insert(String path, String accept) throws CommandException {
         if (path == null || path.isBlank()) throw new CommandException(400);
 
-        String p = FOLDER + "/" + path;
-        document.setPath(p);
+        System.out.println(accept);
+
+        String p = FOLDER + path;
+        document.setPath(p, accept);
     }
 
     public void read() throws CommandException {
@@ -69,7 +71,7 @@ public class DocumentReader {
         
         String cont = ce.getFullHumanError(filename);
 
-        r += ce.getFullError();
+        r += "ARCH/1.0 " + ce.getFullError();
         r += "\n";
         r += this.headers(type, cont);
         r += "\n\n";

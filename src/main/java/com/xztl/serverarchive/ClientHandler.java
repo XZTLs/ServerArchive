@@ -26,11 +26,16 @@ public class ClientHandler implements Runnable {
                         new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8), true);
         ) {
 
-            String req = in.readLine();
-            
-            try {
+            String req = null;
+
+            do {
+                req = in.readLine();
                 cmd.insert(req);
-                dr.insert(cmd.getCmdPart(1));
+            } while (!req.isEmpty());
+
+            try {
+                cmd.exec();
+                dr.insert(cmd.getCmdPart(1), cmd.getAccept());
                 dr.read();
 
                 out.println(dr.response(200));

@@ -5,16 +5,21 @@ import java.util.Map;
 public class CommandException extends Exception {
     private int err_code;
     private final Map<Integer, String> MACHINE_CODES = Map.of(
+        200, "OK",
         400, "Bad Request",
         404,  "Not Found",
+        406, "Not Accetable ",
         500, "Internal Server Error",
-        501, "Not Implemented"
+        501, "Not Implemented",
+        505, "Version Not Supported"
     );
     private final Map<Integer, String> HUMAN_CODES = Map.of(
-        400, "Brutta richiesta (la richiesa non è capibile ) ",
+        400, "Brutta richiesta (la richiesa non è capibile).",
         404,  "Il file \"%s\" non esiste.",
-        500, "Errore Interno del server",
-        501, "Comando non supportato "
+        406, "Non accettabile.",
+        500, "Errore Interno del server.",
+        501, "Comando non supportato.",
+        505, "Versione non supportata."
     );
 
     public CommandException(int code) {
