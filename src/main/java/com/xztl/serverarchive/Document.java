@@ -27,7 +27,7 @@ public class Document {
         if (!Files.exists(p)) {
             p = null;
             this.extension = null;
-            throw new CommandException("SYNTAX");
+            throw new CommandException(404);
         }
         
         this.path = p;

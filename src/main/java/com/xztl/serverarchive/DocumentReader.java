@@ -11,7 +11,7 @@ public class DocumentReader {
     private File FOLDER = new File("src/docs");
 
     public void insert(String path) throws CommandException {
-        if (path == null || path.isBlank()) throw new CommandException("SYNTAX");
+        if (path == null || path.isBlank()) throw new CommandException(400);
 
         String p = FOLDER + "/" + path;
         document.setPath(p);
@@ -22,7 +22,7 @@ public class DocumentReader {
             byte[] data = Files.readAllBytes(document.getPath());
             document.setBytes(data);
         } catch (IOException e) {
-            throw new CommandException("READ");
+            throw new CommandException(500);
         }
     }
     
@@ -31,13 +31,51 @@ public class DocumentReader {
         return contenuto;
     }
 
-    public String headers() throws CommandException {
+    // DA CAMBIARE SE C'E' TEMPO
+
+    public String headers() {
         String h = "";
 
         h += "Content-Type: " + document.getMIME();
         h += "\nContent-Length: " + document.getBytes().length;
 
         return h;
+    }
+
+    public String headers(String type, String content) {
+        String h = "";
+
+        h += "Content-Type: " + type;
+        h += "\nContent-Length: " + content.getBytes().length;
+
+        return h;
+    }
+
+    public String response(int code) {
+        String r = "";
+        
+        r += new CommandException(code).getFullError();
+        r += "\n";
+        r += headers();
+        r += "\n\n";
+        r += content();
+
+        return r;
+    }
+
+    public String response(int code, String type, String filename) {
+        String r = "";
+        CommandException ce = new CommandException(code);
+        
+        String cont = ce.getFullHumanError(filename);
+
+        r += ce.getFullError();
+        r += "\n";
+        r += this.headers(type, cont);
+        r += "\n\n";
+        r += cont;
+
+        return r;
     }
 
 }

@@ -30,19 +30,13 @@ public class ClientHandler implements Runnable {
             
             try {
                 cmd.insert(req);
-                dr.insert(cmd.getCmdPart(cmd.getCmdMaxArgs() - 1));
+                dr.insert(cmd.getCmdPart(1));
                 dr.read();
 
-                String headers = dr.headers();
-                String res = dr.content();
+                out.println(dr.response(200));
 
-                out.println("OK FILE");
-                out.println(headers);
-                out.println();
-                out.println(res);
-                
             } catch (CommandException e) {
-                out.println("ERR " + e.getMessage());
+                out.println(dr.response(e.getCode(), "text/plain; charset=utf-8", cmd.getCmdPart( 1)));
             } catch (Exception e) {
                 System.out.println(e.getClass() + ": " + e.getMessage());
             }
